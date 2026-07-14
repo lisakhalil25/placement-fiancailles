@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fiançailles de Lisa & Mina — Trouvez votre table</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1f3b2c;
+    --cream:#f7f2e6;
+    --gold:#b8935a;
+    --gold-light:#e3cfa1;
+    --blush:#d9a9a3;
+    --text:#2b2620;
+    --line: rgba(31,59,44,0.25);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    min-height:100vh;
+    background:
+      radial-gradient(circle at 15% 10%, rgba(184,147,90,0.10), transparent 45%),
+      radial-gradient(circle at 85% 90%, rgba(217,169,163,0.14), transparent 50%),
+      var(--cream);
+    font-family:'Jost', sans-serif;
+    color:var(--text);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:32px 16px;
+  }
+
+  .card{
+    width:100%;
+    max-width:460px;
+    background:#fffdf8;
+    border:1px solid var(--line);
+    border-radius:2px;
+    padding:48px 36px 40px;
+    position:relative;
+    box-shadow:0 30px 60px -30px rgba(31,59,44,0.35);
+  }
+  .card::before, .card::after{
+    content:"";
+    position:absolute;
+    left:24px; right:24px;
+    height:1px;
+    background:linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+  .card::before{ top:14px; }
+  .card::after{ bottom:14px; }
+
+  .eyebrow{
+    text-align:center;
+    letter-spacing:0.35em;
+    text-transform:uppercase;
+    font-size:11px;
+    color:var(--gold);
+    font-weight:500;
+    margin-bottom:6px;
+  }
+  h1{
+    font-family:'Cormorant Garamond', serif;
+    font-weight:600;
+    text-align:center;
+    font-size:38px;
+    line-height:1.15;
+    margin:0 0 6px;
+    color:var(--ink);
+  }
+  .sub{
+    text-align:center;
+    font-size:14px;
+    color:#6b6255;
+    margin:0 0 34px;
+    font-weight:300;
+  }
+
+  .field{
+    position:relative;
+    margin-bottom:8px;
+  }
+  .field input{
+    width:100%;
+    font-family:'Cormorant Garamond', serif;
+    font-size:22px;
+    text-align:center;
+    padding:12px 10px 12px;
+    border:none;
+    border-bottom:1.5px solid var(--gold-light);
+    background:transparent;
+    outline:none;
+    color:var(--ink);
+    transition:border-color .25s ease;
+  }
+  .field input::placeholder{
+    color:#b7ac96;
+    font-style:italic;
+  }
+  .field input:focus{
+    border-bottom-color:var(--gold);
+  }
+
+  #suggestions{
+    list-style:none;
+    margin:2px 0 0;
+    padding:0;
+    max-height:180px;
+    overflow-y:auto;
+  }
+  #suggestions li{
+    padding:9px 6px;
+    text-align:center;
+    font-size:15px;
+    color:var(--text);
+    cursor:pointer;
+    border-bottom:1px solid rgba(184,147,90,0.15);
+  }
+  #suggestions li:last-child{ border-bottom:none; }
+  #suggestions li:hover, #suggestions li.active{
+    background:rgba(184,147,90,0.12);
+  }
+  #suggestions li .grp{
+    display:block;
+    font-size:11px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--gold);
+    margin-top:2px;
+  }
+
+  .result{
+    margin-top:30px;
+    text-align:center;
+    display:none;
+  }
+  .result.show{ display:block; animation:reveal .5s ease; }
+  @keyframes reveal{
+    from{ opacity:0; transform:translateY(8px); }
+    to{ opacity:1; transform:translateY(0); }
+  }
+
+  .seal{
+    width:104px;
+    height:104px;
+    border-radius:50%;
+    border:1.5px solid var(--gold);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    margin:0 auto 18px;
+    background:
+      radial-gradient(circle at 50% 30%, rgba(184,147,90,0.15), transparent 60%),
+      #fffdf8;
+    position:relative;
+  }
+  .seal::before{
+    content:"";
+    position:absolute;
+    inset:8px;
+    border:1px solid rgba(184,147,90,0.5);
+    border-radius:50%;
+  }
+  .seal .label{
+    font-size:9px;
+    letter-spacing:0.25em;
+    text-transform:uppercase;
+    color:var(--gold);
+  }
+  .seal .num{
+    font-family:'Cormorant Garamond', serif;
+    font-size:44px;
+    font-weight:600;
+    line-height:1;
+    color:var(--ink);
+    margin-top:2px;
+  }
+
+  .result-name{
+    font-family:'Cormorant Garamond', serif;
+    font-style:italic;
+    font-size:20px;
+    color:var(--text);
+    margin:0 0 4px;
+  }
+  .result-cat{
+    font-size:12px;
+    letter-spacing:0.15em;
+    text-transform:uppercase;
+    color:#8a8069;
+    margin:0 0 18px;
+  }
+
+  .tablemates{
+    text-align:left;
+    background:rgba(217,169,163,0.08);
+    border:1px solid rgba(217,169,163,0.35);
+    border-radius:2px;
+    padding:16px 18px;
+    margin-top:6px;
+  }
+  .tablemates p{
+    margin:0 0 8px;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:0.12em;
+    color:var(--gold);
+    text-align:center;
+  }
+  .tablemates ul{
+    list-style:none;
+    margin:0;
+    padding:0;
+    columns:2;
+    column-gap:18px;
+  }
+  .tablemates li{
+    font-size:14.5px;
+    padding:3px 0;
+    break-inside:avoid;
+  }
+  .tablemates li.me{
+    color:var(--ink);
+    font-weight:500;
+  }
+  .tablemates li.me::after{
+    content:" ·";
+    color:var(--gold);
+  }
+
+  .not-found{
+    display:none;
+    text-align:center;
+    margin-top:26px;
+    color:#8a2f2f;
+    font-family:'Cormorant Garamond', serif;
+    font-style:italic;
+    font-size:19px;
+  }
+  .not-found.show{ display:block; }
+
+  .footer-note{
+    text-align:center;
+    margin-top:34px;
+    font-size:11.5px;
+    color:#a89d86;
+    letter-spacing:0.05em;
+  }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div class="eyebrow">Bienvenue aux fiançailles de</div>
+  <h1>Lisa &amp; Mina</h1>
+  <p class="sub">Tapez votre prénom pour retrouver votre table</p>
+
+  <div class="field">
+    <input type="text" id="search" placeholder="Votre prénom…" autocomplete="off" />
+    <ul id="suggestions"></ul>
+  </div>
+
+  <div class="not-found" id="notFound">Aucun invité ne porte ce nom… réessayez !</div>
+
+  <div class="result" id="result">
+    <div class="seal">
+      <span class="label">Table</span>
+      <span class="num" id="tableNum">—</span>
+    </div>
+    <p class="result-name" id="resultName"></p>
+    <p class="result-cat" id="resultCat"></p>
+    <div class="tablemates">
+      <p>À votre table</p>
+      <ul id="tablemateList"></ul>
+    </div>
+  </div>
+
+  <div class="footer-note">« L'amour est patient, il est plein de bonté... il espère tout, il supporte tout. » — 1 Corinthiens 13:4,7
+</div>
+
+<script>
+// Guest data: [name, table, category]
+const guests = [
+  ["Ashraf",1,"Famille"],["Gihan",1,"Famille"],["Farah",1,"Famille"],["Marina",1,"Famille"],
+  ["Reda",1,"Famille"],["Amo kirolos",1,"Famille"],["Mary",1,"Famille"],["Bona",1,"Famille"],
+  ["Tadros",1,"Famille"],["Philo",1,"Famille"],
+
+  ["Matthieu",2,"Famille"],["Arsène",2,"Famille"],["Sahar",2,"Famille"],["Georges",2,"Amis proche"],
+  ["Youssef",2,"Amis proche"],["Heni",2,"Amis proche"],["Sheri",2,"Amis proche"],["Meri",2,"Amis proche"],
+  ["Sandy",2,"Famille"],["Julien",2,"Famille"],["Sarwot",2,"Famille"],
+
+  ["Ramy",3,"Amis proche"],["Jenn",3,"Amis proche"],["Kiro",3,"Amis proche"],["David",3,"Amis proche"],
+  ["Cyril.M",3,"Amis proche"],["Antoine",3,"Amis proche"],["Cyril Gabriel",3,"Amis proche"],
+  ["Mikael",3,"Amis proche"],["Samuel",3,"Amis proche"],["Tony",3,"Amis proche"],
+
+  ["Coucou",4,"Amis proche"],["Kevin",4,"Amis proche"],["Kerolos Vljf",4,"Amis proche"],
+  ["Antonius",4,"Amis proche"],["Alexandra",4,"Amis proche"],["Marie",4,"Amis proche"],
+  ["MC",4,"Pote"],["Patrick",4,"Amis proche"],["Julien",4,"Famille"],["Fred",4,"Amis proche"],["Yassa",4,"Amis proche"],
+
+  ["Sylvie Youssef",5,"Amis proche"],["Maryline",5,"Amis proche"],["Cyril Soliman",5,"Amis proche"],
+  ["Mireille",5,"Pote"],["Andrew",5,"Pote"],["Marylène",5,"Pote"],["Mené",5,"Pote"],
+  ["Véro",5,"Pote"],["Julia",5,"Pote"],["Marie Youssef",5,"Pote"],
+
+  ["Lily",6,"Amis proche"],["Andrew.S",6,"Amis proche"],["Merna",6,"Amis proche"],["Minas",6,"Amis proche"],
+  ["Marina",6,"Amis proche"],["Christine",6,"Amis proche"],["Maria",6,"Amis proche"],
+  ["Sarah Botros",6,"Amis proche"],["Ilen",6,"Famille"],["Jessica",6,"Pote"]
+];
+
+function normalize(str){
+  return str.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim();
+}
+
+const searchInput = document.getElementById('search');
+const suggestionsEl = document.getElementById('suggestions');
+const resultEl = document.getElementById('result');
+const notFoundEl = document.getElementById('notFound');
+const tableNumEl = document.getElementById('tableNum');
+const resultNameEl = document.getElementById('resultName');
+const resultCatEl = document.getElementById('resultCat');
+const tablemateListEl = document.getElementById('tablemateList');
+
+let activeIndex = -1;
+
+function renderSuggestions(matches){
+  suggestionsEl.innerHTML = '';
+  activeIndex = -1;
+  matches.forEach((g) => {
+    const li = document.createElement('li');
+    li.innerHTML = g[0] + '<span class="grp">Table ' + g[1] + '</span>';
+    li.addEventListener('click', () => showResult(g));
+    suggestionsEl.appendChild(li);
+  });
+}
+
+function showResult(guest){
+  const [name, table, cat] = guest;
+  searchInput.value = name;
+  suggestionsEl.innerHTML = '';
+  notFoundEl.classList.remove('show');
+
+  tableNumEl.textContent = table;
+  resultNameEl.textContent = name;
+  resultCatEl.textContent = cat;
+
+  const mates = guests.filter(g => g[1] === table).sort((a,b)=>a[0].localeCompare(b[0]));
+  tablemateListEl.innerHTML = '';
+  mates.forEach(m => {
+    const li = document.createElement('li');
+    li.textContent = m[0];
+    if(m[0] === name && m[1] === table && m[2] === cat){
+      li.classList.add('me');
+    }
+    tablemateListEl.appendChild(li);
+  });
+
+  resultEl.classList.add('show');
+  resultEl.scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+searchInput.addEventListener('input', () => {
+  const q = normalize(searchInput.value);
+  resultEl.classList.remove('show');
+  notFoundEl.classList.remove('show');
+
+  if(q.length === 0){
+    suggestionsEl.innerHTML = '';
+    return;
+  }
+
+  const matches = guests.filter(g => normalize(g[0]).includes(q));
+
+  if(matches.length === 0){
+    suggestionsEl.innerHTML = '';
+    notFoundEl.classList.add('show');
+  } else if(matches.length === 1 && normalize(matches[0][0]) === q){
+    renderSuggestions([]);
+    showResult(matches[0]);
+  } else {
+    renderSuggestions(matches);
+  }
+});
+
+searchInput.addEventListener('keydown', (e) => {
+  const items = suggestionsEl.querySelectorAll('li');
+  if(items.length === 0) return;
+
+  if(e.key === 'ArrowDown'){
+    e.preventDefault();
+    activeIndex = (activeIndex + 1) % items.length;
+  } else if(e.key === 'ArrowUp'){
+    e.preventDefault();
+    activeIndex = (activeIndex - 1 + items.length) % items.length;
+  } else if(e.key === 'Enter'){
+    e.preventDefault();
+    if(activeIndex >= 0){ items[activeIndex].click(); }
+    return;
+  } else {
+    return;
+  }
+  items.forEach(it => it.classList.remove('active'));
+  items[activeIndex].classList.add('active');
+  items[activeIndex].scrollIntoView({block:'nearest'});
+});
+
+document.addEventListener('click', (e) => {
+  if(!e.target.closest('.field')){
+    suggestionsEl.innerHTML = '';
+  }
+});
+</script>
+
+</body>
+</html>
